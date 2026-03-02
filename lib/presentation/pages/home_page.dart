@@ -52,68 +52,99 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-@override
-Widget build(BuildContext context) {
-  return Scaffold(
-    backgroundColor: Colors.white,
-    appBar: AppBar(
-      title: const Text('FunDay', style: TextStyle(color: Colors.black)),
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
       backgroundColor: Colors.white,
-      elevation: 1,
-    ),
-    body: ListView.builder(
-      itemCount: audios.length,
-      itemBuilder: (context, index) {
-        final audio = audios[index];
-        final status = itemStatus[audio.id] ?? 'download';
-        return Column(
-          children: [
-            // 第一項補上Divider
-            if (index == 0)
-              const Divider(height: 1, thickness: 1.5, color: Color(0xFFEEEEEE)),
-            
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          audio.title,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+      appBar: AppBar(
+        title: const Text(
+          'FUNDAY',
+          style: TextStyle(
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.2,
+          ),
+        ),
+        backgroundColor: Colors.white,
+        elevation: 1,
+      ),
+      body: ListView.builder(
+        itemCount: audios.length,
+        itemBuilder: (context, index) {
+          final audio = audios[index];
+          final status = itemStatus[audio.id] ?? 'download';
+          return Column(
+            children: [
+              // 第一項補上Divider
+              if (index == 0)
+                const Divider(
+                  height: 1,
+                  thickness: 1.5,
+                  color: Color(0xFFEEEEEE),
+                ),
+
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            audio.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 17,
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            if (status == 'download') {
+                              _downloadAudio(audio);
+                            } else if (status == 'downloaded') {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => AudioPlayerPage(audio: audio),
+                                ),
+                              );
+                            }
+                          },
+                          child: _buildStatusWidget(status),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8.0),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        audio.modified.substring(5, 16),
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 12.0,
                         ),
                       ),
-                      GestureDetector(
-                        onTap: () {
-                           if (status == 'download') _downloadAudio(audio);
-                        },
-                        child: _buildStatusWidget(status),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8.0),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      audio.modified.substring(5, 16),
-                      style: const TextStyle(color: Colors.black, fontSize: 12.0),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            
-            // Botton line
-            const Divider(height: 1, thickness: 1.5, color: Color(0xFFEEEEEE)),
-          ],
-        );
-      },
-    ),
-  );
-}
+
+              // Botton line
+              const Divider(
+                height: 1,
+                thickness: 1.5,
+                color: Color(0xFFEEEEEE),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildStatusWidget(String status) {
     switch (status) {
       case 'loading':
@@ -126,27 +157,19 @@ Widget build(BuildContext context) {
               child: CircularProgressIndicator(strokeWidth: 2.0),
             ),
             SizedBox(width: 8),
-            Text('載入中', ),
+            Text('載入中'),
           ],
         );
       case 'downloaded':
         return const Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.play_arrow,),
-            SizedBox(width: 4),
-            Text('播放',),
-          ],
+          children: [Icon(Icons.play_arrow), SizedBox(width: 4), Text('播放')],
         );
       case 'download':
       default:
         return const Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.download),
-            SizedBox(width: 4),
-            Text('下載'),
-          ],
+          children: [Icon(Icons.download), SizedBox(width: 4), Text('下載')],
         );
     }
   }
