@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:funday_interview_demo/domain/entities/audio_entity.dart';
 import 'package:funday_interview_demo/data/models/app_module.dart';
 import 'package:funday_interview_demo/domain/usecases/get_audio_list_usecase.dart';
+import 'package:funday_interview_demo/data/services/audio_service.dart';
 import 'audio_player_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -13,11 +14,16 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final GetAudioListUseCase _getAudioListUseCase = sl<GetAudioListUseCase>();
+  final AudioService _audioService = sl<AudioService>();
+
   List<AudioEntity> audios = [];
   bool isLoading = true;
   String? errorMessage;
 
+  // 'download' | 'loading' | 'downloaded'
   Map<int, String> itemStatus = {};
+  // 已下載的本機路徑
+  Map<int, String> localPaths = {};
 
   @override
   void initState() {
@@ -33,10 +39,26 @@ class _HomePageState extends State<HomePage> {
 
     try {
       final result = await _getAudioListUseCase();
+
+      //檢查檔案是否已下載
+      final checks = await Future.wait(
+        result.map((audio) async {
+          final ext = audio.fileExt ?? 'mp3';
+          final path = await _audioService.getDownloadedPath(audio.id, ext);
+          return (audio: audio, localPath: path);
+        }),
+      );
+
       setState(() {
         audios = result;
-        for (var audio in audios) {
-          itemStatus[audio.id] = 'download';
+        for (final item in checks) {
+          final id = item.audio.id;
+          if (item.localPath != null) {
+            itemStatus[id] = 'downloaded';
+            localPaths[id] = item.localPath!;
+          } else {
+            itemStatus[id] = 'download';
+          }
         }
         isLoading = false;
       });
@@ -49,16 +71,26 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _downloadAudio(AudioEntity audio) async {
-    setState(() {
-      itemStatus[audio.id] = 'loading';
-    });
+    setState(() => itemStatus[audio.id] = 'loading');
 
-    // Simulate download
-    await Future.delayed(const Duration(seconds: 1));
+    try {
+      final ext = audio.fileExt ?? 'mp3';
+      final fileName = 'audio_${audio.id}.$ext';
 
-    setState(() {
-      itemStatus[audio.id] = 'downloaded';
-    });
+      final localPath = await _audioService.downloadAudio(audio.url, fileName);
+
+      setState(() {
+        localPaths[audio.id] = localPath;
+        itemStatus[audio.id] = 'downloaded';
+      });
+    } catch (e) {
+      setState(() => itemStatus[audio.id] = 'download');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('下載失敗：$e'), backgroundColor: Colors.red),
+        );
+      }
+    }
   }
 
   @override
@@ -93,7 +125,7 @@ class _HomePageState extends State<HomePage> {
           children: [
             Text(errorMessage!, style: const TextStyle(color: Colors.red)),
             const SizedBox(height: 16),
-            ElevatedButton(onPressed: _fetchAudios, child: const Text('Retry')),
+            ElevatedButton(onPressed: _fetchAudios, child: const Text('重試')),
           ],
         ),
       );
@@ -108,9 +140,10 @@ class _HomePageState extends State<HomePage> {
       itemBuilder: (context, index) {
         final audio = audios[index];
         final status = itemStatus[audio.id] ?? 'download';
+
         return Column(
           children: [
-            // 第一項補上Divider
+            // 第一項補上 Divider
             if (index == 0)
               const Divider(
                 height: 1,
@@ -140,10 +173,14 @@ class _HomePageState extends State<HomePage> {
                           if (status == 'download') {
                             _downloadAudio(audio);
                           } else if (status == 'downloaded') {
+                            final localPath = localPaths[audio.id]!;
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => AudioPlayerPage(audio: audio),
+                                builder: (_) => AudioPlayerPage(
+                                  audio: audio,
+                                  localPath: localPath,
+                                ),
                               ),
                             );
                           }
@@ -166,8 +203,6 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
             ),
-
-            // Botton line
             const Divider(height: 1, thickness: 1.5, color: Color(0xFFEEEEEE)),
           ],
         );
@@ -187,7 +222,7 @@ class _HomePageState extends State<HomePage> {
               child: CircularProgressIndicator(strokeWidth: 2.0),
             ),
             SizedBox(width: 8),
-            Text('載入中'),
+            Text('下載中', style: TextStyle(fontSize: 14)),
           ],
         );
       case 'downloaded':

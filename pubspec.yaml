@@ -37,6 +37,9 @@ dependencies:
   flutter_riverpod: ^2.5.1  
   get_it: ^7.6.7 
   dio: ^5.6.0 
+  path_provider: ^2.1.4 
+  just_audio: ^0.9.38  
+  permission_handler: ^11.3.1  
 
 dev_dependencies:
   flutter_test:
