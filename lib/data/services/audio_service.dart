@@ -1,32 +1,26 @@
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
-import '../../services/api_services.dart';
+import '../../core/network/api_client.dart';
 
 class AudioService {
-  final ApiService apiService;
+  final ApiClient _apiClient;
 
-  AudioService(this.apiService);
+  AudioService(this._apiClient);
 
   Future<dynamic> getAudioList({String lang = 'zh-tw', int page = 1}) async {
-    return await apiService.get('$lang/Media/Audio', query: {'page': page});
+    return await _apiClient.get('$lang/Media/Audio', query: {'page': page});
   }
 
-  /// 檢查檔案路徑
   Future<String?> getDownloadedPath(int id, String ext) async {
     final dir = await getApplicationDocumentsDirectory();
     final path = '${dir.path}/audio_$id.$ext';
     return File(path).existsSync() ? path : null;
   }
 
-  //下載檔案
-  Future<String> downloadAudio(
-    String url,
-    String fileName, {
-    Function(double)? onProgress,
-  }) async {
+  Future<String> downloadAudio(String url, String fileName) async {
     final dir = await getApplicationDocumentsDirectory();
     final savePath = '${dir.path}/$fileName';
-    await apiService.download(url, savePath, onProgress: onProgress);
+    await _apiClient.download(url, savePath);
     return savePath;
   }
 }
