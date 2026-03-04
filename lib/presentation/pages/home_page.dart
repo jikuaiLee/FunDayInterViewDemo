@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:funday_interview_demo/domain/entities/audio_entity.dart';
-import 'package:funday_interview_demo/data/models/app_module.dart';
+import 'package:funday_interview_demo/core/di/injection.dart';
 import 'package:funday_interview_demo/domain/usecases/get_audio_list_usecase.dart';
 import 'package:funday_interview_demo/data/services/audio_service.dart';
 import 'audio_player_page.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funday_interview_demo/presentation/pages/home_page.dart';
 
-import 'package:funday_interview_demo/data/models/app_module.dart' as di;
+import 'package:funday_interview_demo/core/di/injection.dart' as di;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'FunDay',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.white)),
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.white)),
       home: HomePage(),
     );
   }
