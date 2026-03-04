@@ -1,28 +1,19 @@
-class AudioEntity {
-  final int id;
-  final String title;
-  final String? summary;
-  final String url;
-  final String? fileExt;
-  final String modified;
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  AudioEntity({
-    required this.id,
-    required this.title,
-    this.summary,
-    required this.url,
-    this.fileExt,
-    required this.modified,
-  });
+part 'audio_entity.freezed.dart';
+part 'audio_entity.g.dart';
 
-  factory AudioEntity.fromJson(Map<String, dynamic> json) {
-    return AudioEntity(
-      id: json['id'],
-      title: json['title'],
-      summary: json['summary'],
-      url: json['url'],
-      fileExt: json['file_ext'],
-      modified: json['modified'],
-    );
-  }
+@freezed
+class AudioEntity with _$AudioEntity {
+  const factory AudioEntity({
+    required int id,
+    required String title,
+    String? summary,
+    required String url,
+    @JsonKey(name: 'file_ext') String? fileExt,
+    required String modified,
+  }) = _AudioEntity;
+
+  factory AudioEntity.fromJson(Map<String, dynamic> json) =>
+      _$AudioEntityFromJson(json);
 }
