@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:funday_interview_demo/domain/entities/audio_entity.dart';
 import 'package:funday_interview_demo/core/di/injection.dart';
-import 'package:funday_interview_demo/domain/usecases/get_audio_list_usecase.dart';
+import 'package:funday_interview_demo/domain/usecases/audio_usecase.dart';
 import 'package:funday_interview_demo/data/services/audio_service.dart';
 import 'audio_player_page.dart';
 
@@ -15,7 +15,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final GetAudioListUseCase _getAudioListUseCase = sl<GetAudioListUseCase>();
+  final AudioUseCase _audioUseCase = sl<AudioUseCase>();
   final AudioService _audioService = sl<AudioService>();
 
   List<AudioEntity> audios = [];
@@ -39,7 +39,7 @@ class _HomePageState extends State<HomePage> {
     });
 
     try {
-      final result = await _getAudioListUseCase();
+      final result = await _audioUseCase.getAudioList();
 
       //檢查檔案是否已下載
       final checks = await Future.wait(

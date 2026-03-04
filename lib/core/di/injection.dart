@@ -4,7 +4,7 @@ import '../network/api_client.dart';
 import '../../data/services/audio_service.dart';
 import '../../data/repositories/audio_repository_impl.dart';
 import '../../domain/repositories/audio_repository.dart';
-import '../../domain/usecases/get_audio_list_usecase.dart';
+import '../../domain/usecases/audio_usecase.dart';
 
 final sl = GetIt.instance;
 
@@ -24,5 +24,5 @@ void init() {
   );
 
   // --- UseCases ---
-  sl.registerLazySingleton(() => GetAudioListUseCase(sl<AudioRepository>()));
+  sl.registerLazySingleton(() => AudioUseCase(sl<AudioRepository>()));
 }
