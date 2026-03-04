@@ -59,23 +59,11 @@ class ApiClient {
     }
   }
 
-  Future<void> download(
-    String url,
-    String savePath, {
-    Function(double)? onProgress,
-  }) async {
+  Future<void> download(String url, String savePath) async {
     try {
-      await _dio.download(
-        url,
-        savePath,
-        onReceiveProgress: (received, total) {
-          if (onProgress != null && total > 0) {
-            onProgress(received / total);
-          }
-        },
-      );
+      await _dio.download(url, savePath);
     } on DioException catch (e) {
-      throw DownloadException('下載失敗: ${e.message}');
+      throw DownloadException(e.message ?? '未知錯誤');
     }
   }
 }

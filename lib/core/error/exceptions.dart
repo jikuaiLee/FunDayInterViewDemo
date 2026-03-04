@@ -1,3 +1,11 @@
+class NetworkException implements Exception {
+  final String message;
+  NetworkException([this.message = '網路連線失敗，請檢查網路設定']);
+
+  @override
+  String toString() => message;
+}
+
 class ServerException implements Exception {
   final String message;
   final int? statusCode;
@@ -5,15 +13,8 @@ class ServerException implements Exception {
   ServerException(this.message, {this.statusCode});
 
   @override
-  String toString() => 'ServerException: $message (code: $statusCode)';
-}
-
-class NetworkException implements Exception {
-  final String message;
-  NetworkException([this.message = '網路連線失敗']);
-
-  @override
-  String toString() => message;
+  String toString() =>
+      statusCode != null ? '伺服器錯誤($statusCode): $message' : '伺服器錯誤: $message';
 }
 
 class DownloadException implements Exception {
@@ -21,5 +22,5 @@ class DownloadException implements Exception {
   DownloadException(this.message);
 
   @override
-  String toString() => message;
+  String toString() => '下載失敗: $message';
 }
