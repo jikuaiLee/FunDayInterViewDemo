@@ -12,12 +12,28 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<HomeViewModel>().fetchAudios();
     });
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      context.read<HomeViewModel>().loadMore();
+    }
   }
 
   @override
@@ -38,6 +54,27 @@ class _HomePageState extends State<HomePage> {
       ),
       body: _buildBody(context),
     );
+  }
+
+  Widget _buildLoadMoreIndicator(HomeViewModel vm) {
+    if (vm.isLoadingMore) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (!vm.hasMore) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Center(
+          child: Text(
+            '已載入全部',
+            style: TextStyle(color: Colors.grey, fontSize: 14),
+          ),
+        ),
+      );
+    }
+    return const SizedBox.shrink();
   }
 
   Widget _buildBody(BuildContext context) {
@@ -68,10 +105,14 @@ class _HomePageState extends State<HomePage> {
     }
 
     return ListView.builder(
-      itemCount: vm.audios.length,
+      controller: _scrollController,
+      itemCount: vm.audios.length + 1,
       itemBuilder: (context, index) {
-        final audio = vm.audios[index];
-        return _AudioListTile(audio: audio, isFirst: index == 0);
+        if (index < vm.audios.length) {
+          final audio = vm.audios[index];
+          return _AudioListTile(audio: audio, isFirst: index == 0);
+        }
+        return _buildLoadMoreIndicator(vm);
       },
     );
   }

@@ -15,6 +15,14 @@ class HomeViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  bool _isLoadingMore = false;
+  bool get isLoadingMore => _isLoadingMore;
+
+  bool _hasMore = true;
+  bool get hasMore => _hasMore;
+
+  int _currentPage = 1;
+
   String? _errorMessage;
   String? get errorMessage => _errorMessage;
 
@@ -29,30 +37,59 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> fetchAudios() async {
     _isLoading = true;
     _errorMessage = null;
+    _currentPage = 1;  
+    _hasMore = true;
     notifyListeners();
 
     try {
-      final result = await _repo.getAudioList();
+      final result = await _repo.getAudioList(page: 1);
 
-      // 批次檢查哪些已經下載過
-      await Future.wait(result.map((audio) async {
-        final ext = audio.fileExt ?? 'mp3';
-        final path = await _repo.getLocalPath(audio.id, ext);
-        if (path != null) {
-          _downloadStatuses[audio.id] = DownloadStatus.done;
-          _localPaths[audio.id] = path;
-        } else {
-          _downloadStatuses[audio.id] = DownloadStatus.idle;
-        }
-      }));
+      await _checkDownloadStatuses(result);
 
       _audios = result;
+      if (result.isEmpty) _hasMore = false;
     } catch (e) {
       _errorMessage = e.toString();
     } finally {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<void> loadMore() async {
+    if (_isLoading || _isLoadingMore || !_hasMore) return;
+
+    _isLoadingMore = true;
+    notifyListeners();
+
+    try {
+      final result = await _repo.getAudioList(page: _currentPage + 1);
+
+      if (result.isEmpty) {
+        _hasMore = false;
+      } else {
+        _currentPage++;
+        await _checkDownloadStatuses(result);
+        _audios = [..._audios, ...result];
+      }
+    } catch (_) {
+    } finally {
+      _isLoadingMore = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _checkDownloadStatuses(List<AudioEntity> items) async {
+    await Future.wait(items.map((audio) async {
+      final ext = audio.fileExt ?? 'mp3';
+      final path = await _repo.getLocalPath(audio.id, ext);
+      if (path != null) {
+        _downloadStatuses[audio.id] = DownloadStatus.done;
+        _localPaths[audio.id] = path;
+      } else {
+        _downloadStatuses[audio.id] = DownloadStatus.idle;
+      }
+    }));
   }
 
   Future<void> download(AudioEntity audio) async {
