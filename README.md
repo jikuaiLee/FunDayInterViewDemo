@@ -1,17 +1,15 @@
-# funday_interview_demo
+## 開發重點
 
-A new Flutter project.
+採用 MVVM 搭配 Clean Architecture，分為 domain / data / presentation 三層。AudioUseCase 就是單純把 AudioRepository 的三個方法原封不動轉發出去，沒有加任何業務邏輯，主要展示設計模式。
 
-## Getting Started
+## 技術選擇
 
-This project is a starting point for a Flutter application.
+- **Provider + ChangeNotifier** 狀態管理
+- **GetIt** — 依賴注入
+- **Dio** — API請求
+- **Freezed** — Entity(data class)
+- **just_audio** — 音訊播放
 
-A few resources to get you started if this is your first Flutter project:
+## 特殊設計考量
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+**DI 統一管理** — 依賴注入讓物件只認介面不認實作，方便抽換與測試，所有註冊集中在 injection.dart。
